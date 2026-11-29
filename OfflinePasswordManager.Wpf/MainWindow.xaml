@@ -3,20 +3,26 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Offline Password Manager" Icon="Vault.ico" Width="1000" Height="730"
         MinWidth="770" MinHeight="540" WindowStartupLocation="CenterScreen"
-        FontFamily="Segoe UI" FontSize="14" Foreground="#18221F" Background="#F4F6F5">
+        FontFamily="Segoe UI" FontSize="14" Foreground="#EFF4F8" Background="#101419"
+        UseLayoutRounding="True">
     <Window.Resources>
-        <SolidColorBrush x:Key="Ink" Color="#18221F"/>
-        <SolidColorBrush x:Key="Muted" Color="#53635D"/>
-        <SolidColorBrush x:Key="Outline" Color="#899891"/>
-        <SolidColorBrush x:Key="Divider" Color="#DEE6E2"/>
-        <SolidColorBrush x:Key="Accent" Color="#17634C"/>
-        <SolidColorBrush x:Key="Danger" Color="#A52C33"/>
+        <SolidColorBrush x:Key="Ink" Color="#EFF4F8"/>
+        <SolidColorBrush x:Key="Muted" Color="#ABB8C4"/>
+        <SolidColorBrush x:Key="Surface" Color="#1A2027"/>
+        <SolidColorBrush x:Key="Input" Color="#12181E"/>
+        <SolidColorBrush x:Key="Raised" Color="#252E37"/>
+        <SolidColorBrush x:Key="Outline" Color="#687888"/>
+        <SolidColorBrush x:Key="Divider" Color="#35414D"/>
+        <SolidColorBrush x:Key="Accent" Color="#70DEB1"/>
+        <SolidColorBrush x:Key="AccentInk" Color="#10291F"/>
+        <SolidColorBrush x:Key="AccentSurface" Color="#203831"/>
+        <SolidColorBrush x:Key="Danger" Color="#FF9AA4"/>
 
         <Style x:Key="Panel" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource Surface}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Divider}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="CornerRadius" Value="14"/>
         </Style>
         <Style TargetType="Label">
             <Setter Property="Padding" Value="0"/>
@@ -30,7 +36,15 @@
             <Setter Property="Margin" Value="0,0,0,13"/>
             <Setter Property="Foreground" Value="{StaticResource Ink}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
-            <Setter Property="Background" Value="#FBFCFB"/>
+            <Setter Property="Background" Value="{StaticResource Input}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Ink}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionOpacity" Value="0.35"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="PasswordBox">
             <Setter Property="MinHeight" Value="38"/>
@@ -38,14 +52,22 @@
             <Setter Property="Margin" Value="0,0,0,13"/>
             <Setter Property="Foreground" Value="{StaticResource Ink}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
-            <Setter Property="Background" Value="#FBFCFB"/>
+            <Setter Property="Background" Value="{StaticResource Input}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Ink}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="SelectionOpacity" Value="0.35"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="Button">
             <Setter Property="MinHeight" Value="38"/>
             <Setter Property="Padding" Value="14,6"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource Raised}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
@@ -53,19 +75,22 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                               RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.84"/>
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{StaticResource Accent}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.68"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{StaticResource Ink}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -75,13 +100,43 @@
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="{StaticResource Accent}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentInk}"/>
+        </Style>
+        <Style x:Key="EntryItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Raised}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentSurface}"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource Ink}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
     <DockPanel Margin="28">
         <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Visibility="Collapsed"
-                Style="{StaticResource Panel}" Padding="12,8" Margin="0,0,0,14">
+                Style="{StaticResource Panel}" Background="{StaticResource AccentSurface}"
+                Padding="12,8" Margin="0,0,0,14">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="View release" Click="ViewUpdate_Click" Margin="12,0,0,0"/>
                 <TextBlock x:Name="UpdateMessage" VerticalAlignment="Center" TextWrapping="Wrap"
@@ -93,6 +148,7 @@
                 HorizontalAlignment="Center" VerticalAlignment="Center">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
+                    <Image Source="Vault.ico" Width="44" Height="44" HorizontalAlignment="Left" Margin="0,0,0,14"/>
                     <TextBlock Text="Offline Password Manager" FontSize="24" FontWeight="SemiBold"/>
                     <TextBlock x:Name="WelcomeText" Foreground="{StaticResource Muted}" Margin="0,6,0,23"/>
 
@@ -154,18 +210,13 @@
                         <TextBox x:Name="SearchBox" Grid.Row="2" TextChanged="SearchBox_TextChanged"/>
                         <ListBox x:Name="EntriesList" Grid.Row="3" SelectionChanged="EntriesList_SelectionChanged"
                                  BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 Background="Transparent" ItemContainerStyle="{StaticResource EntryItem}"
                                  AutomationProperties.Name="Entries">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="Padding" Value="10,8"/>
-                                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
                         </ListBox>
                         <TextBlock Grid.Row="3" Text="No matching entries" Margin="0,8,0,0"
                                    Foreground="{StaticResource Muted}" VerticalAlignment="Top" IsHitTestVisible="False">

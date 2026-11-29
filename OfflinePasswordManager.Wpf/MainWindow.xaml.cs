@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using OfflinePasswordManager.Application;
 using OfflinePasswordManager.Data;
@@ -34,6 +36,29 @@ public partial class MainWindow : Window
         ConfigureLogin();
         Loaded += CheckForUpdateOnLoad;
     }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) || SystemParameters.HighContrast)
+            return;
+
+        const uint captionColor = 35;
+        const uint captionTextColor = 36;
+        var handle = new WindowInteropHelper(this).Handle;
+        SetCaptionColor(handle, captionColor, ((SolidColorBrush)Background).Color);
+        SetCaptionColor(handle, captionTextColor, ((SolidColorBrush)Foreground).Color);
+    }
+
+    private static void SetCaptionColor(IntPtr handle, uint attribute, Color color)
+    {
+        uint colorRef = color.R | ((uint)color.G << 8) | ((uint)color.B << 16);
+        _ = DwmSetWindowAttribute(handle, attribute, in colorRef, sizeof(uint));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, uint attribute, in uint value, uint size);
 
     private async void CheckForUpdateOnLoad(object sender, RoutedEventArgs e)
     {
