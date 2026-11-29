@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.IO;
@@ -19,9 +18,12 @@ namespace OfflinePasswordManager.Wpf;
 
 public partial class MainWindow : Window
 {
-    private static readonly HttpClient UpdateHttpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly GitHubUpdateChecker UpdateChecker =
+        new(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
     private readonly IVaultService _vaultService;
-    private Version? _availableUpdate;
+    private GitHubUpdateChecker.Update? _availableUpdate;
+    private CancellationTokenSource? _downloadCancellation;
+    private bool _closeAfterDownload;
     private const string ClipboardPrivacyFormat = "ExcludeClipboardContentFromMonitorProcessing";
     private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromSeconds(30) };
     private uint _passwordClipboardSequence;
@@ -67,32 +69,80 @@ public partial class MainWindow : Window
         if (installedVersion is null)
             return;
 
-        var checker = new GitHubUpdateChecker(UpdateHttpClient);
-        var update = await checker.FindUpdateAsync(installedVersion);
+        var update = await UpdateChecker.FindUpdateAsync(installedVersion);
         if (update is null || !IsLoaded)
             return;
 
         _availableUpdate = update;
-        UpdateMessage.Text = $"Version {update} is available.";
+        UpdateMessage.Text = $"Version {update.Version} is available.";
         UpdateBanner.Visibility = Visibility.Visible;
     }
 
-    private void ViewUpdate_Click(object sender, RoutedEventArgs e)
+    private async void DownloadUpdate_Click(object sender, RoutedEventArgs e)
     {
-        if (_availableUpdate is null)
+        if (_availableUpdate is not { } update || _downloadCancellation is not null)
             return;
 
-        var releasePage = GitHubUpdateChecker.GetReleasePage(_availableUpdate);
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        _downloadCancellation = cancellation;
+        DownloadUpdateButton.IsEnabled = false;
+        UpdateMessage.Text = $"Downloading version {update.Version}…";
         try
         {
-            Process.Start(new ProcessStartInfo(releasePage.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            var path = await UpdateChecker.DownloadAsync(update, GetDownloadsFolder(), cancellation.Token);
+            UpdateMessage.Text = $"Saved to Downloads as {Path.GetFileName(path)}.";
+            UpdateMessage.ToolTip = path;
+            DownloadUpdateButton.Content = "Downloaded";
         }
-        catch (Win32Exception)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or
+                                   UnauthorizedAccessException or OperationCanceledException)
         {
-            MessageBox.Show(this, "Open the release page in your browser.\n\n" + releasePage,
-                "Could not open browser", MessageBoxButton.OK, MessageBoxImage.Information);
+            UpdateMessage.Text = ex switch
+            {
+                InvalidDataException => ex.Message,
+                OperationCanceledException => "The update download timed out.",
+                _ => "Could not save the update. Check your connection and Downloads folder."
+            };
+            DownloadUpdateButton.IsEnabled = true;
+        }
+        finally
+        {
+            _downloadCancellation = null;
+            if (_closeAfterDownload)
+                Close();
         }
     }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || _downloadCancellation is null)
+            return;
+
+        e.Cancel = true;
+        _closeAfterDownload = true;
+        _downloadCancellation.Cancel();
+    }
+
+    private static string GetDownloadsFolder()
+    {
+        var downloadsId = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+        int result = SHGetKnownFolderPath(in downloadsId, 0, IntPtr.Zero, out var path);
+        try
+        {
+            if (result < 0 || Marshal.PtrToStringUni(path) is not { Length: > 0 } folder)
+                throw new IOException("The Windows Downloads folder is unavailable.");
+
+            return folder;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(path);
+        }
+    }
+
+    [DllImport("shell32.dll", ExactSpelling = true)]
+    private static extern int SHGetKnownFolderPath(in Guid folderId, uint flags, IntPtr token, out IntPtr path);
 
     private void ConfigureLogin()
     {

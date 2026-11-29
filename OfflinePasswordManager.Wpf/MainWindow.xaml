@@ -138,7 +138,8 @@
                 Style="{StaticResource Panel}" Background="{StaticResource AccentSurface}"
                 Padding="12,8" Margin="0,0,0,14">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="View release" Click="ViewUpdate_Click" Margin="12,0,0,0"/>
+                <Button x:Name="DownloadUpdateButton" DockPanel.Dock="Right" Content="Download update"
+                        Click="DownloadUpdate_Click" Margin="12,0,0,0"/>
                 <TextBlock x:Name="UpdateMessage" VerticalAlignment="Center" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite"/>
             </DockPanel>

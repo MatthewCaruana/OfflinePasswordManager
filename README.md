@@ -39,6 +39,6 @@ Open the successful **Build Windows executable** run in GitHub Actions and downl
 
 ## Update checks
 
-On startup the app checks the latest stable GitHub Release in the background. A newer release with a Windows executable shows a link to its release page. The vault works normally if the check is unavailable. Installing the update is a manual step.
+On startup the app checks the latest stable GitHub Release in the background. The **Download update** button saves a newer Windows executable to your Downloads folder and verifies it against GitHub's SHA-256 checksum. Close the current app and open the downloaded EXE when you're ready to switch. The vault works normally if the check is unavailable.
 
-To ship an update, increase `Version` in `OfflinePasswordManager.Wpf.csproj` and merge into `master`. After the build and checks pass, the workflow publishes the EXE to GitHub Releases under the matching tag (for example, `v1.0.1`). Builds with a version already published, or older than a published version, still create Actions artifacts.
+To ship an update, increase `Version` in `OfflinePasswordManager.Wpf.csproj` and merge into `master`. After the build and checks pass, the workflow publishes the EXE to GitHub Releases under the matching tag. Builds with a version already published, or older than a published version, still create Actions artifacts.
