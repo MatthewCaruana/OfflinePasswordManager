@@ -1,0 +1,235 @@
+<Window x:Class="OfflinePasswordManager.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Offline Password Manager" Icon="Vault.ico" Width="1000" Height="730"
+        MinWidth="770" MinHeight="540" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="14" Foreground="#18221F" Background="#F4F6F5">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Ink" Color="#18221F"/>
+        <SolidColorBrush x:Key="Muted" Color="#53635D"/>
+        <SolidColorBrush x:Key="Outline" Color="#899891"/>
+        <SolidColorBrush x:Key="Divider" Color="#DEE6E2"/>
+        <SolidColorBrush x:Key="Accent" Color="#17634C"/>
+        <SolidColorBrush x:Key="Danger" Color="#A52C33"/>
+
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Divider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="9,7"/>
+            <Setter Property="Margin" Value="0,0,0,13"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
+            <Setter Property="Background" Value="#FBFCFB"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="9,7"/>
+            <Setter Property="Margin" Value="0,0,0,13"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
+            <Setter Property="Background" Value="#FBFCFB"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Outline}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.84"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.68"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Border x:Name="LockedView" Style="{StaticResource Panel}" Width="410" Padding="28"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="Offline Password Manager" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="WelcomeText" Foreground="{StaticResource Muted}" Margin="0,6,0,23"/>
+
+                    <Label Content="_Master password" Target="{Binding ElementName=MasterPasswordBox}"/>
+                    <PasswordBox x:Name="MasterPasswordBox" KeyDown="MasterPasswordBox_KeyDown"/>
+                    <Label x:Name="ConfirmLabel" Content="_Confirm master password" Target="{Binding ElementName=ConfirmPasswordBox}"
+                           Visibility="Collapsed"/>
+                    <PasswordBox x:Name="ConfirmPasswordBox" Visibility="Collapsed"/>
+                    <Button x:Name="UnlockButton" Content="Unlock" Click="UnlockButton_Click"
+                            Style="{StaticResource PrimaryButton}"/>
+                    <TextBlock x:Name="LoginErrorText" Foreground="{StaticResource Danger}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Margin" Value="0,10,0,0"/>
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="Keep your master password somewhere safe. It cannot be recovered."
+                               FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid x:Name="VaultView" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Content="_Lock vault" Click="LockButton_Click"/>
+                <TextBlock Text="My vault" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" MinWidth="220" MaxWidth="340"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="5*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Panel}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,14">
+                            <Button DockPanel.Dock="Right" Content="_New" Click="NewButton_Click"/>
+                            <TextBlock Text="Entries" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Label Grid.Row="1" Content="Searc_h entries" Target="{Binding ElementName=SearchBox}"/>
+                        <TextBox x:Name="SearchBox" Grid.Row="2" TextChanged="SearchBox_TextChanged"/>
+                        <ListBox x:Name="EntriesList" Grid.Row="3" SelectionChanged="EntriesList_SelectionChanged"
+                                 BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 AutomationProperties.Name="Entries">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="10,8"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                        <TextBlock Grid.Row="3" Text="No matching entries" Margin="0,8,0,0"
+                                   Foreground="{StaticResource Muted}" VerticalAlignment="Top" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasItems, ElementName=EntriesList}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Panel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Credential" FontSize="18" FontWeight="SemiBold" Margin="20,16,20,12"/>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="20,0">
+                                <Label Content="_Title" Target="{Binding ElementName=TitleBox}"/>
+                                <TextBox x:Name="TitleBox"/>
+                                <Label Content="_Username / email" Target="{Binding ElementName=UsernameBox}"/>
+                                <DockPanel Margin="0,0,0,13">
+                                    <Button DockPanel.Dock="Right" Content="Copy" Click="CopyUsername_Click"
+                                            AutomationProperties.Name="Copy username" Margin="8,0,0,0"/>
+                                    <TextBox x:Name="UsernameBox" Margin="0"/>
+                                </DockPanel>
+                                <Label x:Name="CredentialPasswordLabel" Content="_Password"
+                                       Target="{Binding ElementName=MaskedPasswordBox}"/>
+                                <DockPanel Margin="0,0,0,13">
+                                    <Button DockPanel.Dock="Right" Content="_Generate" Click="GenerateButton_Click"
+                                            Margin="8,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Content="Copy" Click="CopyPassword_Click"
+                                            AutomationProperties.Name="Copy password" Margin="8,0,0,0"/>
+                                    <Button x:Name="PasswordVisibilityButton" DockPanel.Dock="Right" Content="Show"
+                                            MinWidth="64" Margin="8,0,0,0" Click="PasswordVisibilityButton_Click"/>
+                                    <Grid>
+                                        <PasswordBox x:Name="MaskedPasswordBox" Margin="0"/>
+                                        <TextBox x:Name="RevealedPasswordBox" Margin="0" Visibility="Collapsed"
+                                                 IsUndoEnabled="False"/>
+                                    </Grid>
+                                </DockPanel>
+                                <Label Content="_Website" Target="{Binding ElementName=WebsiteBox}"/>
+                                <TextBox x:Name="WebsiteBox"/>
+                                <Label Content="N_otes" Target="{Binding ElementName=NotesBox}"/>
+                                <TextBox x:Name="NotesBox" Height="86" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border Grid.Row="2" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0"
+                                Padding="20,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="_Delete" Click="DeleteButton_Click" Foreground="{StaticResource Danger}"
+                                            Margin="0,0,8,0"/>
+                                    <Button Content="_Save" Click="SaveButton_Click" Style="{StaticResource PrimaryButton}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ClipboardStatus" TextWrapping="Wrap" FontSize="12"
+                                           VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}"
+                                           AutomationProperties.LiveSetting="Polite"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

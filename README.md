@@ -1,0 +1,30 @@
+# Offline Password Manager
+
+A small Windows-only WPF password manager. The single encrypted vault is stored at `%LOCALAPPDATA%\OfflinePasswordManager\vault.opm`.
+
+## Security
+
+- AES-256-GCM authenticated encryption protects confidentiality and detects tampering.
+- PBKDF2-SHA256 derives the key using a random 16-byte salt and 600,000 iterations.
+- Every save uses a fresh salt and nonce and atomically replaces the vault through a temporary file.
+- The master password and derived key are never written to disk.
+- There is no password recovery. Back up the vault file and remember the master password.
+
+This is a sound baseline, but it has not received a professional security audit. Do not treat it as production-grade until it has.
+
+## Projects
+
+- `Domain`: entities
+- `Application`: contracts and application exceptions
+- `Services`: validation and credential use cases
+- `Data`: encrypted JSON flat-file persistence
+- `Wpf`: dedicated GUI and composition root
+- `Tests`: dependency-free encryption and round-trip checks
+
+## Build and run
+
+```powershell
+dotnet build OfflinePasswordManager.sln
+dotnet run --project OfflinePasswordManager.Wpf
+dotnet run --project OfflinePasswordManager.Tests
+```
