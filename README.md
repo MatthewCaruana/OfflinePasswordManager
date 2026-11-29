@@ -2,6 +2,8 @@
 
 A small Windows-only WPF password manager. The single encrypted vault is stored at `%LOCALAPPDATA%\OfflinePasswordManager\vault.opm`.
 
+### Application is created with AI, however proper reviews are done so that we conform with the coding standards we have set up
+
 ## Security
 
 - AES-256-GCM authenticated encryption protects confidentiality and detects tampering.
