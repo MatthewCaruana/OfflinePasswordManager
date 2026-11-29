@@ -79,7 +79,16 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="28">
+    <DockPanel Margin="28">
+        <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Visibility="Collapsed"
+                Style="{StaticResource Panel}" Padding="12,8" Margin="0,0,0,14">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="View release" Click="ViewUpdate_Click" Margin="12,0,0,0"/>
+                <TextBlock x:Name="UpdateMessage" VerticalAlignment="Center" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+        <Grid>
         <Border x:Name="LockedView" Style="{StaticResource Panel}" Width="410" Padding="28"
                 HorizontalAlignment="Center" VerticalAlignment="Center">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -231,5 +240,6 @@
                 </Border>
             </Grid>
         </Grid>
-    </Grid>
+        </Grid>
+    </DockPanel>
 </Window>

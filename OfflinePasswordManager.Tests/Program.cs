@@ -20,6 +20,7 @@ try
     bool rejected = false;
     try { await service.UnlockAsync("a completely wrong password"); } catch (InvalidMasterPasswordException) { rejected = true; }
     Assert(rejected, "Wrong master password was accepted.");
+    await GitHubUpdateChecks.RunAsync();
     Console.WriteLine("All encryption and service checks passed.");
     return 0;
 }

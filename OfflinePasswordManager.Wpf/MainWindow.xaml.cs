@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -14,7 +17,9 @@ namespace OfflinePasswordManager.Wpf;
 
 public partial class MainWindow : Window
 {
+    private static readonly HttpClient UpdateHttpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
     private readonly IVaultService _vaultService;
+    private Version? _availableUpdate;
     private const string ClipboardPrivacyFormat = "ExcludeClipboardContentFromMonitorProcessing";
     private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromSeconds(30) };
     private uint _passwordClipboardSequence;
@@ -27,6 +32,41 @@ public partial class MainWindow : Window
         _vaultService = new VaultService(new EncryptedFileVaultRepository(path));
         _clipboardTimer.Tick += (_, _) => ClearCopiedPassword();
         ConfigureLogin();
+        Loaded += CheckForUpdateOnLoad;
+    }
+
+    private async void CheckForUpdateOnLoad(object sender, RoutedEventArgs e)
+    {
+        Loaded -= CheckForUpdateOnLoad;
+        var installedVersion = typeof(MainWindow).Assembly.GetName().Version;
+        if (installedVersion is null)
+            return;
+
+        var checker = new GitHubUpdateChecker(UpdateHttpClient);
+        var update = await checker.FindUpdateAsync(installedVersion);
+        if (update is null || !IsLoaded)
+            return;
+
+        _availableUpdate = update;
+        UpdateMessage.Text = $"Version {update} is available.";
+        UpdateBanner.Visibility = Visibility.Visible;
+    }
+
+    private void ViewUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is null)
+            return;
+
+        var releasePage = GitHubUpdateChecker.GetReleasePage(_availableUpdate);
+        try
+        {
+            Process.Start(new ProcessStartInfo(releasePage.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Win32Exception)
+        {
+            MessageBox.Show(this, "Open the release page in your browser.\n\n" + releasePage,
+                "Could not open browser", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
     }
 
     private void ConfigureLogin()
