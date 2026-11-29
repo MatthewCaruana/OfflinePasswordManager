@@ -28,3 +28,9 @@ dotnet build OfflinePasswordManager.sln
 dotnet run --project OfflinePasswordManager.Wpf
 dotnet run --project OfflinePasswordManager.Tests
 ```
+
+## GitHub builds
+
+Every push to `master`, including pull request merges, runs the Windows build and vault checks.
+Open the successful **Build Windows executable** run in GitHub Actions and download
+**OfflinePasswordManager-win-x64** from **Artifacts**. The ZIP contains a self-contained EXE for Windows x64.
